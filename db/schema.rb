@@ -10,9 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2025_10_02_084947) do
+ActiveRecord::Schema[7.1].define(version: 2025_10_02_185434) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
+
+  create_table "bmr_records", force: :cascade do |t|
+    t.bigint "patient_id", null: false
+    t.float "value"
+    t.string "formula"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["patient_id"], name: "index_bmr_records_on_patient_id"
+  end
 
   create_table "doctors", force: :cascade do |t|
     t.string "first_name"
@@ -44,6 +53,7 @@ ActiveRecord::Schema[7.1].define(version: 2025_10_02_084947) do
     t.index ["first_name", "last_name", "middle_name", "birthday"], name: "index_patients_on_unique_fields", unique: true
   end
 
+  add_foreign_key "bmr_records", "patients"
   add_foreign_key "patient_doctors", "doctors"
   add_foreign_key "patient_doctors", "patients"
 end

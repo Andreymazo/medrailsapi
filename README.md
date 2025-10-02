@@ -50,6 +50,93 @@ http://127.0.0.1:3000/api/v1/doctors/2/add_patients
        "patient_ids": [2]
      }
 
+rails generate controller Api::V1::BmiCalculator --api
+app/controllers/api/v1/bmi_calculator_controller.rb
+    
+   class Api::V1::BmiCalculatorController < ApplicationController
+     include ActionController::MimeResponds
+
+     def calculate_bmi
+       patient = Patient.find(params[:patient_id])
+
+       if patient
+         weight = patient.weight
+         height = patient.height
+
+         response = HTTParty.get("https://bmicalculatorapi.vercel.app/api/bmi/#{weight}/#{height}")
+         bmi_result = JSON.parse(response.body)
+
+         render json: { bmi: bmi_result['bmi'] }, status: :ok
+       else
+         render json: { error: "Patient not found" }, status: :not_found
+       end
+     end
+   end
+
+http://localhost:3000/api/v1/bmi_calculator/calculate_bmi?patient_id=1
+
+# Добавляем новый маршрут
+  get 'bmi_calculator/calculate_bmi', to: 'bmi_calculator#calculate_bmi'
+
+_________________________________________________
+rails generate model BmrRecord patient:references value:float formula:string
+rails generate controller Api::V1::BmrCalculator --api
+
+rails db:migrate
+
+rails generate controller Api::V1::BmrHistory --api
+
+ Тестирование с разными формулами
+
+Теперь протестируйте API с использованием разных формул для проверки корректности расчетов:
+
+- Для мужчины:
+  ```json
+  http://localhost:3000/api/v1/bmr_calculator/calculate
+  {
+    "patient_id": 1,
+    "formula": "mifflin"
+  }
+  ```
+- Для женщины:
+  ```json
+  http://localhost:3000/api/v1/bmr_calculator/calculate
+  {
+    "patient_id": 2,
+    "formula": "harris-benedict"
+  }
+  ```
+
+### Проверка ошибок
+
+Также проверьте, как API ведёт себя при передаче некорректных данных или отсутствующих параметров. Например:
+
+- Отправьте запрос без `patient_id`:
+  ```json
+  {
+    "formula": "mifflin"
+  }
+  ```
+  
+- Отправьте запрос с неверным `formula`:
+  ```json
+  {
+    "patient_id": 1,
+    "formula": "invalid"
+  }
+  ```
+
+
+тесты
+bin/rails db:environment:set RAILS_ENV=test
+RAILS_ENV=test bin/rails db:migrate
+RAILS_ENV=test bin/rails db:schema:load
+RAILS_ENV=test bin/rails db:test:purge
+
+если захотели пеерйти в девелопмент среду
+RAILS_ENV=development bin/rails db:environment:set
+закомментировать фикстуры, автоматически созданные, они мешают.
+
 **Заполните тестовую базу данными с помощью стандартной команды `db:seed`:**
 
    ```bash

@@ -18,10 +18,17 @@ Rails.application.routes.draw do
   # API routes
   namespace :api, defaults: { format: :json } do
     namespace :v1 do
+      # post 'bmi_calculator/calculate', to: 'bmi_calculator#calculate'
       resources :patients, only: [:index, :show, :create, :update, :destroy]
       resources :doctors, only: [:index, :show, :create, :update, :destroy] do
         post 'add_patients', on: :member
       end
+       # Добавляем новый маршрут для расчета BMI
+      get 'bmi_calculator/calculate_bmi', to: 'bmi_calculator#calculate_bmi'
+      post 'bmr_calculator/calculate', to: 'bmr_calculator#calculate_bmr'
+      get 'bmr_history', to: 'bmr_history#index'
+
+
     end
   end
 

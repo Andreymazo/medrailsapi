@@ -18,14 +18,19 @@ default: &default
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-
-development:
-  <<: *default
-  database: <%= ENV.fetch('DB_NAME', 'medrails') %>
   username: <%= ENV.fetch('DATABASE_USER', 'postgres') %>
   password: <%= ENV.fetch('DATABASE_PASSWORD', '123456') %>
   host: localhost
   port: 5433
+
+
+development:
+  <<: *default
+  database: <%= ENV.fetch('DB_NAME', 'medrails') %>
+  # username: <%= ENV.fetch('DATABASE_USER', 'postgres') %>
+  # password: <%= ENV.fetch('DATABASE_PASSWORD', '123456') %>
+  # host: localhost
+  # port: 5433
 
 
   # The specified database role being used to connect to PostgreSQL.

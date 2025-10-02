@@ -14,7 +14,7 @@ gem "puma", ">= 5.0"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 # gem "jbuilder"
 gem 'dotenv-rails'
-
+gem 'httparty'
 # Use Redis adapter to run Action Cable in production
 # gem "redis", ">= 4.0.1"
 
@@ -39,7 +39,8 @@ gem "bootsnap", require: false
 group :development, :test do
   gem 'ransack', '~> 4.4.0'
   gem 'active_model_serializers', ' 0.10.15'
-
+  gem 'test_helper'
+  gem 'factory_bot_rails'
 
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ]
