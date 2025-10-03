@@ -17,16 +17,28 @@ default: &default
   encoding: unicode
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
-  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  username: <%= ENV.fetch('DATABASE_USER', 'postgres') %>
-  password: <%= ENV.fetch('DATABASE_PASSWORD', '123456') %>
-  host: localhost
-  port: 5433
+  # Если контейнер постгрес порт 5433
+  # pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # username: <%= ENV.fetch('DATABASE_USER', 'postgres') %>
+  # password: <%= ENV.fetch('DATABASE_PASSWORD', '123456') %>
+  # host: localhost
+  # port: 5433
+  # pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # host: <%= ENV['DATABASE_HOST'] %>
+  # database: <%= ENV.fetch('DB_NAME', 'medrails') %>
+  port: <%= ENV['DATABASE_PORT'] %>
+  host: <%= ENV['DATABASE_HOST'] || 'db' %>
+  username: <%= ENV['POSTGRES_USER'] %>
+  password: <%= ENV['POSTGRES_PASSWORD'] %>
+
+  # username: <%= ENV['POSTGRES_USER'] || 'postgres' %>
+  # password: <%= ENV['POSTGRES_PASSWORD'] || '123456' %>
+  pool: 5
 
 
 development:
   <<: *default
-  database: <%= ENV.fetch('DB_NAME', 'medrails') %>
+  database: <%= ENV.fetch('POSTGRES_DB', 'medrails') %>
   # username: <%= ENV.fetch('DATABASE_USER', 'postgres') %>
   # password: <%= ENV.fetch('DATABASE_PASSWORD', '123456') %>
   # host: localhost
@@ -89,6 +101,6 @@ test:
 #
 production:
   <<: *default
-  database: medrailsapi_production
-  username: medrailsapi
-  password: <%= ENV["MEDRAILSAPI_DATABASE_PASSWORD"] %>
+  database: medrails
+  username: postgres
+  password: <%= ENV["POSTGRES_PASSWORD"] %>
