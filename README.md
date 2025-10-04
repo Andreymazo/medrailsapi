@@ -7,8 +7,6 @@
 
 https://www.ruby-lang.org/en/downloads/
 ollama run  hf.co/t-tech/T-lite-it-1.0-Q8_0-GGUF:Q8_0
-# Построение образа
-docker compose build
 
 # Запуск контейнеров
 docker compose up
