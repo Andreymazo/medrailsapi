@@ -1,4 +1,8 @@
 
+
+ - customuser
+        ![customuser](/media/Screenshot%20from%202024-02-14%2010-35-00.png)
+
 https://www.ruby-lang.org/en/downloads/
 ollama run  hf.co/t-tech/T-lite-it-1.0-Q8_0-GGUF:Q8_0
 # Построение образа
