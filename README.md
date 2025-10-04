@@ -13,12 +13,6 @@ docker compose build
 # Запуск контейнеров
 docker compose up
 
-если хоти использовать енв файл:
-docker compose -f docker-compose.yml -f docker-compose.override.yml up --build
-redo smth in container
-docker compose -f docker-compose.yml -f docker-compose.override.yml up --build --force-recreate web
-docker compose -f docker-compose.yml -f docker-compose.override.yml logs web
-
 docker-compose down && docker-compose up --build
 
 docker image prune
