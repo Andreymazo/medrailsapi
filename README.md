@@ -1,7 +1,9 @@
 
 
- - customuser
-        ![customuser](/media/Screenshot%20from%202024-02-14%2010-35-00.png)
+ - Задача
+        ![customuser](/media/Снимок%20экрана%20от%202025-10-02%2011-08-36.png)
+        ![customuser](/media/Снимок%20экрана%20от%202025-10-02%2011-08-42.png)
+        ![customuser](/media/Снимок%20экрана%20от%202025-10-02%2011-08-50.png)
 
 https://www.ruby-lang.org/en/downloads/
 ollama run  hf.co/t-tech/T-lite-it-1.0-Q8_0-GGUF:Q8_0
