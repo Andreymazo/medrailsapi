@@ -31,122 +31,23 @@ Rails 7.1.5.2 ruby 3.3.3. Модели Пациенты, Врачи и моде�
 
 docker run --name containerpostgres -e POSTGRES_PASSWORD=123456 -d -p 5432:5432 postgres
 
-docker compose up
-___________________________________________
-
-We could not find your database: your_app_development. Available database configurations can be found in config/database.yml.
-To resolve this error:
-- Did you not create the database, or did you delete it? To create the database, run:
-bin/rails db:create
-- Has the database name changed? Verify that config/database.yml contains the correct database name.
-
-_____________________________________
->>> применить возможно healthcheck
-Для решения вашей задачи, давайте сначала исправим Dockerfile и Docker Compose файлы, а затем добавим healthcheck. Вот как это можно сделать:
-
-### Исправленный Dockerfile
-
-Ваш Dockerfile содержит команды для установки Node.js и npm, которые не требуются для Rails-приложения. Удалите их из Dockerfile, чтобы он выглядел следующим образом:
-
-```dockerfile
-# Используем базовый образ Ruby 3.3.3
-FROM ruby:3.3.3
-
-# Обновляем пакеты и устанавливаем необходимые зависимости
-RUN apt-get update && \
-    apt-get install -y build-essential libpq-dev nodejs
-
-# Устанавливаем рабочую директорию
-WORKDIR /app
-
-# Копируем файл Gemfile и Gemfile.lock, затем выполняем установку зависимостей
-COPY Gemfile /app/Gemfile
-COPY Gemfile.lock /app/Gemfile.lock
-RUN bundle install
-
-# Копируем остальные файлы приложения
-COPY . /app
-
-# Подключаемся к базе данных при запуске сервера
-CMD ["bin/rails", "server", "-b", "0.0.0.0"]
-
-# Экспонируем порт 3000 для доступа к серверу
-EXPOSE 3000
-```
-
-### Исправленный Docker Compose
-
-Вам нужно использовать переменные окружения из `.env` файла в Docker Compose, а также добавить healthcheck и исправить конфигурацию базы данных:
-
-```yaml
-version: '3.8'
-
-services:
-  db:
-    image: postgres:latest
-    env_file:
-      - .env
-    ports:
-      - "5432:5432"
-    volumes:
-      - db_data:/var/lib/postgresql/data
-
-  web:
-    build: .
-    env_file:
-      - .env
-    command: bundle exec rails server -p 3000 -b '0.0.0.0'
-    volumes:
-      - .:/app
-    ports:
-      - "3000:3000"
-    depends_on:
-      - db
-    environment:
-      POSTGRES_USER: <%= ENV['POSTGRES_USER'] %>
-      POSTGRES_PASSWORD: <%= ENV['POSTGRES_PASSWORD'] %>
-      DATABASE_URL: postgres://db:5432/your_app_development
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $POSTGRES_USER"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-volumes:
-  db_data:
-```
-
-### Дополнительные изменения
-
-1. **Создание базы данных**: 
-   Вы можете создать базу данных `your_app_development` вручную или автоматически при запуске контейнера, используя скрипт. В вашем случае, добавьте следующий шаг в Dockerfile перед `CMD 
-["bin/rails", "server"]`, чтобы создать базу данных:
-
-   ```dockerfile
-   RUN bundle exec rails db:create
-   ```
-
-2. **Запуск миграций**:
-   Вы также можете автоматизировать запуск миграций, добавив следующую команду в Dockerfile или в скрипт `bin/setup`:
-
-   ```bash
-   RUN bundle exec rails db:migrate
-   ```
-
-_____________________________
-
-Заходим, создаем, подключаемся и выхордим:
+# Заходим, создаем, подключаемся и выходим:
 
 docker exec -it containerpostgres psql -U postgres
 create database medrails; \c medrails
 \q
+___________________________________________
+
+
+# Запуск тестов
+
 test base clean
 RAILS_ENV=test bundle exec rake db:reset
 запуск сида после миграции базы данных для тестов
 RAILS_ENV=test bundle exec rake db:migrate
 
-docker run --name containerpostgres -e POSTGRES_PASSWORD=123456 -d -p 5433:5432 postgres
-docker exec -it containerpostgres psql -U postgres
+
+# Команды создания моделей, миграции, контроллеров
 
 rails generate model Patient first_name:string last_name:string middle_name:text birthday:date gender:string height:integer weight:decimal created_at:datetime updated_at:datetime
 rails generate model Doctor first_name:string last_name:string middle_name:string
@@ -158,7 +59,12 @@ rails generate migration AddUniqueConstraintToPatients
     def change
     add_index :patients, [:first_name, :last_name, :middle_name, :birthday], unique: true, name: 'index_patients_on_unique_fields'
   end
+
+
 rails db:migrate
+
+
+# Запускаем постмэн и тестируем ендпоинты
 
 проверка фильтрации по возрасту:
 http://localhost:3000/api/v1/patients?start_age=10&end_age=33
